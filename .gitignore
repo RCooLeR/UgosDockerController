@@ -1,0 +1,16 @@
+/ugos-docker-controller
+/ugos-docker-controller.exe
+/coverage.out
+/.env*
+/config.json
+/secrets/
+/state/
+/inputs/
+/deploy/.env*
+/deploy/config.json
+/deploy/secrets/
+/deploy/state/
+/deploy/inputs/
+*.key
+*.pem
+*.test

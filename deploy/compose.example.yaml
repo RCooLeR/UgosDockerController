@@ -1,0 +1,64 @@
+name: ugos-docker-controller
+
+services:
+  ugos-docker-controller:
+    image: ${UGOS_DOCKER_CONTROLLER_IMAGE:-rcooler/ugos-docker-controller:latest}
+    # To build locally from source instead of pulling from Docker Hub, comment out
+    # `image:` above and uncomment the `build:` block below:
+    # build:
+    #   context: ..
+    #   dockerfile: Dockerfile
+    # Run as the UID that owns your Compose project files and add the docker.sock GID
+    # (check with: stat -c '%u:%g %a' /var/run/docker.sock).
+    user: "1000:10"
+    group_add: ["121"]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    stop_grace_period: 60s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    # LAN/loopback only: never expose this admin UI to the public internet.
+    ports:
+      - "${UGOS_DOCKER_CONTROLLER_BIND:-127.0.0.1}:${UGOS_DOCKER_CONTROLLER_PORT:-9095}:9095"
+    volumes:
+      # Required: the Docker Engine socket is host-root equivalent; keep access LAN-only.
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+      # Mount your Compose stacks root read-only at the exact same path as on the host
+      # (e.g. /volume1/docker or /volume2/docker) so relative volume paths resolve identically.
+      - type: bind
+        source: /volume1/docker
+        target: /volume1/docker
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config.example.json
+        target: /etc/ugos-docker-controller/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets
+        target: /run/secrets/ugos-docker-controller
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "ugos-docker-controller", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

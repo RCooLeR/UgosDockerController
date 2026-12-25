@@ -1,0 +1,14 @@
+{
+  "docker_socket": "/var/run/docker.sock",
+  "projects_root": "/volume1/docker",
+  "state_dir": "/tmp/ugos-docker-controller",
+  "operator_token_file": "/run/secrets/ugos-docker-controller/operator.key",
+  "blocked_projects": [],
+  "agents": [
+    {
+      "name": "developer",
+      "key_file": "/run/secrets/ugos-docker-controller/developer.key",
+      "allow_requests": false
+    }
+  ]
+}

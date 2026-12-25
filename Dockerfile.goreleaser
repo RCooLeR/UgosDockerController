@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# check=error=true
+# Package the platform binaries built by GoReleaser with Docker CLI, Compose and Buildx.
+
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+
+ARG TARGETPLATFORM
+
+RUN apk add --no-cache docker-cli docker-cli-compose docker-cli-buildx \
+    && addgroup -S -g 10001 controller \
+    && adduser -S -D -H -u 10001 -G controller controller \
+    && mkdir -p /etc/ugos-docker-controller /run/secrets/ugos-docker-controller
+
+COPY --chmod=0555 ${TARGETPLATFORM}/ugos-docker-controller /usr/local/bin/ugos-docker-controller
+
+ENV UGOS_DOCKER_CONTROLLER_LISTEN=0.0.0.0:9095
+USER 10001:10001
+EXPOSE 9095
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --start-interval=2s --retries=3 CMD ["ugos-docker-controller", "healthcheck"]
+ENTRYPOINT ["/usr/local/bin/ugos-docker-controller"]
+CMD ["serve"]

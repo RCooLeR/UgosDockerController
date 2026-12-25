@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>UGOS Docker Controller</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1 class="brand-title">UGOS Docker Controller</h1>
+      <span id="version-tag" class="meta-pill"></span>
+    </div>
+    <div id="topbar-actions" class="topbar-actions" hidden>
+      <span id="active-pill" class="status-pill running" hidden>Running…</span>
+      <button id="refresh-btn" type="button" class="btn">Refresh</button>
+      <button id="logout-btn" type="button" class="btn btn-ghost">Sign out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-view" class="card login-card" aria-labelledby="login-heading" hidden>
+      <h2 id="login-heading">Operator sign in</h2>
+      <p class="muted">Enter the operator token configured on the NAS to inspect stacks and run Docker Compose rebuilds.</p>
+      <form id="login-form" class="login-form" novalidate>
+        <div class="field">
+          <label for="operator-token">Operator token</label>
+          <div class="password-row">
+            <input
+              id="operator-token"
+              name="token"
+              type="password"
+              autocomplete="current-password"
+              spellcheck="false"
+              autocapitalize="none"
+              enterkeyhint="done"
+              required
+            >
+            <button id="toggle-token-btn" type="button" class="btn btn-small" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <p id="login-error" class="error-text" role="alert" aria-live="assertive"></p>
+        <button id="login-submit" type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+    </section>
+
+    <div id="app-view" hidden>
+      <section id="requests-section" class="card requests-card" aria-labelledby="requests-heading" hidden>
+        <div class="section-head">
+          <h2 id="requests-heading">Pending MCP requests</h2>
+        </div>
+        <div id="requests-list" class="requests-list"></div>
+      </section>
+
+      <section id="job-panel" class="card job-card" aria-labelledby="job-heading" hidden>
+        <div class="section-head">
+          <div class="job-title-group">
+            <h2 id="job-heading">Live job</h2>
+            <span id="job-state-pill" class="status-pill"></span>
+            <span id="job-step-pill" class="meta-pill"></span>
+            <span id="job-elapsed" class="muted mono"></span>
+          </div>
+          <div class="job-controls">
+            <label class="checkbox-inline">
+              <input id="autoscroll-toggle" type="checkbox" checked>
+              <span>Auto-scroll</span>
+            </label>
+            <button id="copy-log-btn" type="button" class="btn btn-small">Copy log</button>
+            <button id="cancel-job-btn" type="button" class="btn btn-small btn-danger" hidden>Cancel</button>
+            <button id="close-job-btn" type="button" class="btn btn-small btn-ghost">Hide</button>
+          </div>
+        </div>
+        <p id="job-error" class="error-text" role="status" aria-live="polite"></p>
+        <pre id="job-log" class="log-view" tabindex="0" aria-label="Docker Compose output"></pre>
+      </section>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="toolbar">
+          <h2 id="projects-heading">Compose projects</h2>
+          <div class="toolbar-right">
+            <label class="sr-only" for="filter-input">Filter projects or services</label>
+            <input
+              id="filter-input"
+              type="search"
+              placeholder="Filter projects or services…"
+              autocomplete="off"
+              spellcheck="false"
+              enterkeyhint="search"
+            >
+          </div>
+        </div>
+        <p id="projects-error" class="error-text" role="alert" aria-live="assertive"></p>
+        <div id="projects-list" class="projects-grid"></div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="section-head">
+          <h2 id="history-heading">Recent jobs</h2>
+        </div>
+        <div id="jobs-list" class="jobs-table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-title">
+    <h1 id="confirm-title" class="dialog-title">Confirm action</h1>
+    <p id="confirm-summary" class="dialog-summary"></p>
+    <pre id="confirm-commands" class="dialog-commands"></pre>
+    <p id="confirm-note" class="muted dialog-note"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn" autofocus>Cancel</button>
+      <button id="confirm-submit-btn" type="submit" value="confirm" class="btn btn-primary">Run</button>
+    </form>
+  </dialog>
+
+  <script nonce="{{.Nonce}}" src="/assets/app.js"></script>
+</body>
+</html>

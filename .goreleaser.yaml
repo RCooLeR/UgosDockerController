@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/goreleaser/goreleaser/v2.20.3/www/docs/static/schema.json
+version: 2
+
+project_name: ugos-docker-controller
+
+builds:
+  - id: ugos-docker-controller
+    main: ./cmd/ugos-docker-controller
+    binary: ugos-docker-controller
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+      - -mod=readonly
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w -X github.com/RCooLeR/UgosDockerController/internal/buildinfo.Version={{ .Version }} -X github.com/RCooLeR/UgosDockerController/internal/buildinfo.Revision={{ .FullCommit }} -X github.com/RCooLeR/UgosDockerController/internal/buildinfo.Created={{ .CommitDate }}
+
+archives:
+  - ids:
+      - ugos-docker-controller
+    formats:
+      - tar.gz
+    files:
+      - LICENSE
+      - README.md
+      - deploy/compose.example.yaml
+      - deploy/config.example.json
+      - docs/operator.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+release:
+  github:
+    owner: RCooLeR
+    name: UgosDockerController
+  prerelease: auto
+  preflight:
+    fail_on_error: true
+
+dockers_v2:
+  - id: dockerhub
+    ids:
+      - ugos-docker-controller
+    dockerfile: Dockerfile.goreleaser
+    images:
+      - rcooler/ugos-docker-controller
+    tags:
+      - "{{ .Version }}"
+      - "{{ if and (not .IsSnapshot) (not .Prerelease) }}{{ .Major }}.{{ .Minor }}{{ end }}"
+      - "{{ if and (not .IsSnapshot) (not .Prerelease) }}{{ .Major }}{{ end }}"
+      - "{{ if and (not .IsSnapshot) (not .Prerelease) }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: ugos-docker-controller
+      org.opencontainers.image.description: Single-service and project Docker Compose rebuild and restart companion for UGREEN UGOS NAS
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.source: "{{ .GitURL }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.created: "{{ .CommitDate }}"
+    # The local snapshot exporter cannot load attestations on every Docker store.
+    sbom: "{{ not .IsSnapshot }}"
+    flags:
+      - '{{ if .IsSnapshot }}--provenance=false{{ else }}--provenance=mode=max{{ end }}'
+
+docker_digest:
+  name_template: digests.txt
+
+changelog:
+  use: git
