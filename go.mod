@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/RCooLeR/kit v0.0.0-20261128090616-57cc100d6e82
-	github.com/modelcontextprotocol/go-sdk v1.8.0
-	golang.org/x/time v0.15.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
+	golang.org/x/time v0.16.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
